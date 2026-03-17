@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Kit Distribution</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+
+
+<body class="bg-gray-100 min-h-screen">
+
+    <div id="loginOverlay" class="fixed inset-0 bg-blue-900 z-[100] flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-sm w-full text-center">
+            <div class="text-blue-600 text-6xl mb-4">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <h2 class="text-2xl font-bold mb-6 text-gray-800 tracking-tight">Volunteer Login</h2>
+            <input type="password" id="adminPass" placeholder="পাসওয়ার্ড দিন"
+                class="w-full border-2 p-3 rounded-lg mb-4 focus:border-blue-500 outline-none transition-all text-center text-xl">
+            <button onclick="checkLogin()"
+                class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition shadow-lg active:scale-95">
+                প্রবেশ করুন
+            </button>
+            <p id="loginError" class="text-red-500 mt-3 hidden font-semibold animate-pulse text-sm">ভুল পাসওয়ার্ড! আবার
+                চেষ্টা করুন।</p>
+        </div>
+    </div>
+
+    <div id="mainDashboard">
+        <header class="bg-blue-800 text-white p-6 text-center shadow-lg border-b-4 border-blue-900">
+            <h1 class="text-3xl font-bold uppercase tracking-wider">Alumni Reunion Kit Tracker</h1>
+            <button id="logoutBtn" onclick="logout()"
+                class="hidden absolute top-4 right-4 bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2 px-4 rounded-full transition shadow-md">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </header>
+        <main class="container mx-auto px-4">
+
+
+        </main>
+        <div class="max-w-2xl mx-auto px-4 mt-6">
+            <div class="grid grid-cols-2 gap-4">
+                <div onclick="showList('all')"
+                    class="bg-blue-600 text-white p-4 rounded-xl shadow-lg text-center cursor-pointer hover:scale-105 transition">
+                    <p class="text-xs uppercase font-bold opacity-80">মোট রেজিস্ট্রেশন</p>
+                    <h2 id="totalReg" class="text-3xl font-black">0</h2>
+                </div>
+                <div onclick="showList('collected')"
+                    class="bg-green-600 text-white p-4 rounded-xl shadow-lg text-center cursor-pointer hover:scale-105 transition">
+                    <p class="text-xs uppercase font-bold opacity-80">কিট ডিস্ট্রিবিউশন</p>
+                    <h2 id="totalCollected" class="text-3xl font-black">0</h2>
+                </div>
+            </div>
+
+            <div id="listModal"
+                class="fixed inset-0 bg-black bg-opacity-50 z-[150] hidden flex items-center justify-center p-4">
+                <div class="bg-white w-full max-w-2xl max-h-[80vh] rounded-2xl shadow-2xl flex flex-col">
+                    <div class="p-4 border-b flex justify-between items-center bg-gray-50 rounded-t-2xl">
+                        <h3 id="modalTitle" class="text-xl font-bold text-gray-800">অ্যালামনাই লিস্ট</h3>
+                        <div class="flex items-center gap-3">
+                            <button onclick="exportToExcel()"
+                                class="bg-green-600 text-white px-3 py-1 rounded text-sm font-bold hover:bg-green-700">
+                                <i class="fas fa-file-excel"></i> Export
+                            </button>
+                            <button onclick="closeModal()"
+                                class="text-gray-500 hover:text-red-500 text-2xl">&times;</button>
+                        </div>
+                    </div>
+
+                    <div class="p-3 border-b bg-white">
+                        <input type="text" id="listSearchInput" onkeyup="filterList()"
+                            placeholder="নাম বা রোল দিয়ে সার্চ করুন..."
+                            class="w-full border p-2 rounded-lg outline-none focus:border-blue-500">
+                    </div>
+                    <div id="modalContent" class="p-4 overflow-y-auto flex-1">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-2xl mx-auto p-4 mt-4">
+        <div class="bg-white p-6 rounded-xl shadow-md mb-6 border-t-4 border-blue-500">
+            <h3 class="text-lg font-semibold mb-3">রোল নম্বর দিয়ে সার্চ করুন</h3>
+            <div class="flex gap-2">
+                <input type="text" id="searchInput" placeholder="যেমন: 2010128155"
+                    class="flex-1 border-2 p-3 rounded-lg focus:border-blue-500 outline-none">
+                <button onclick="searchAlumni()"
+                    class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition font-bold shadow-md">
+                    সার্চ
+                </button>
+            </div>
+        </div>
+
+
+
+        <div id="alumniList">
+        </div>
+        <div class="flex justify-center my-6">
+            <button onclick="toggleForm()"
+                class="bg-blue-600 text-white px-6 py-3 rounded-xl font-bold shadow-lg hover:bg-blue-700 transition duration-300">
+                ➕ নতুন তথ্য যোগ করুন
+            </button>
+        </div>
+
+        <div id="registrationFormSection" class="hidden max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-md mb-10">
+            <h3 class="text-xl font-bold mb-4 text-center text-gray-800">অ্যালামনাই রেজিস্ট্রেশন ফর্ম</h3>
+
+            <form id="alumniForm">
+
+
+                <div class="max-w-2xl mx-auto px-4 mt-6">
+                    <button onclick="toggleEntryForm()"
+                        class="w-full bg-green-600 text-white py-3 rounded-xl font-bold shadow-lg hover:bg-green-700 transition flex items-center justify-center gap-2">
+                        <i class="fas fa-user-plus"></i> নতুন অ্যালামনাই তথ্য যোগ করুন
+                    </button>
+                </div>
+
+                <div id="dataEntrySection" class="hidden max-w-2xl mx-auto p-4 mt-2">
+                </div>
+                <form id="alumniForm" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="regName" placeholder="সম্পূর্ণ নাম"
+                            class="border-2 p-2 rounded-lg outline-none focus:border-green-500" required>
+                        <input type="text" id="regRoll" placeholder="রোল নম্বর"
+                            class="border-2 p-2 rounded-lg outline-none focus:border-green-500" required>
+                        <input type="text" id="regSession" placeholder="সেশন (যেমন: 2018-19)"
+                            class="border-2 p-2 rounded-lg outline-none focus:border-green-500" required>
+                        <input type="email" id="regEmail" placeholder="ইমেইল অ্যাড্রেস"
+                            class="border-2 p-2 rounded-lg outline-none focus:border-green-500" required>
+                    </div>
+                    <div class="col-span-full">
+                        <label class="block text-sm font-bold text-gray-700 mb-1">মোবাইল নম্বর</label>
+                        <input type="tel" id="regPhone" placeholder="017XXXXXXXX"
+                            class="w-full border-2 p-2 rounded-lg outline-none focus:border-green-500" required>
+                    </div>
+                    <div class="col-span-full">
+                        <label class="block text-sm font-bold text-gray-700 mb-1">পেশা (Profession)</label>
+                        <input type="text" id="regProfession" placeholder="উদা: Software Engineer, Teacher, Student"
+                            class="w-full border-2 p-2 rounded-lg outline-none focus:border-blue-500" required>
+                    </div>
+                    <div class="col-span-full">
+                        <label class="block text-sm font-bold text-gray-700 mb-1">গেস্ট সংখ্যা (যদি থাকে)</label>
+                        <select id="regGuestCount" onchange="generateGuestFields()"
+                            class="w-full border-2 p-2 rounded-lg outline-none focus:border-green-500">
+                            <option value="0">কোনো গেস্ট নেই</option>
+                            <option value="1">১ জন</option>
+                            <option value="2">২ জন</option>
+                            <option value="3">৩ জন</option>
+                            <option value="4">৪ জন</option>
+                        </select>
+                    </div>
+
+                    <div id="guestFieldsContainer" class="col-span-full space-y-2"></div>
+
+                    <input type="text" id="regPhoto" placeholder="ছবির লিঙ্ক (Image URL)"
+                        class="w-full border-2 p-2 rounded-lg outline-none focus:border-green-500">
+
+                    <textarea id="regPresentAddr" placeholder="বর্তমান ঠিকানা"
+                        class="w-full border-2 p-2 rounded-lg outline-none focus:border-green-500 h-20"></textarea>
+                    <textarea id="regPermanentAddr" placeholder="স্থায়ী ঠিকানা"
+                        class="w-full border-2 p-2 rounded-lg outline-none focus:border-green-500 h-20"></textarea>
+
+                    <button type="submit"
+                        class="w-full bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700 transition shadow-lg">
+                        Save Information
+                    </button>
+                </form>
+        </div>
+        </div>
+
+
+
+        <div id="resultCard"
+            class="hidden bg-white p-8 rounded-2xl shadow-xl relative overflow-hidden transition-all duration-500">
+            <div id="lockOverlay"
+                class="hidden absolute inset-0 bg-gray-900 bg-opacity-40 flex items-center justify-center z-10 backdrop-blur-[2px]">
+                <div class="bg-white px-6 py-2 rounded-full shadow-xl border-2 border-red-600 animate-pulse">
+                    <span class="text-red-600 font-black uppercase tracking-widest text-sm">LOCKED</span>
+                </div>
+                <div id="adminControl" class="hidden mt-4 p-3 bg-red-50 border-t-2 border-red-200 text-center">
+                    <p class="text-xs text-red-500 mb-2">এই প্রোফাইলটি বর্তমানে লক করা আছে (কিট দেওয়া হয়েছে)</p>
+                    <button onclick="unlockUser()"
+                        class="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-700 shadow-md">
+                        <i class="fas fa-unlock"></i> প্রোফাইল আনলক করুন
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center">
+                <img id="alumniPhoto" src="" alt="Photo"
+                    class="w-36 h-36 rounded-full border-4 border-blue-100 mb-4 object-cover shadow-lg">
+                <h2 id="userName" class="text-2xl font-bold text-gray-800"></h2>
+                <p id="userRoll" class="text-blue-600 font-mono text-lg font-bold"></p>
+                <p id="userContact" class="text-gray-500 text-sm mt-1 italic"></p>
+            </div>
+
+            <div class="mt-8 border-t-2 border-dashed pt-6">
+                <div id="kitStatusMessage" class="text-center font-black mb-6"></div>
+
+                <div id="otpBox" class="space-y-4">
+                    <button onclick="sendOTP()" id="sendOtpBtn"
+                        class="w-full bg-orange-500 text-white py-3 rounded-xl font-black hover:bg-orange-600 shadow-lg">
+                        SEND OTP
+                    </button>
+                    <div id="otpVerificationArea" class="hidden space-y-3">
+                        <input type="text" id="otpInput" placeholder="Code দিন"
+                            class="w-full border-2 p-3 rounded-lg text-center font-bold text-2xl tracking-[10px] outline-none border-blue-300">
+                        <button onclick="verifyAndLock()"
+                            class="w-full bg-green-600 text-white py-3 rounded-xl font-bold shadow-md hover:bg-green-700">
+                            CONFIRM KIT
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminControl" class="hidden mt-8 p-4 bg-red-50 rounded-xl border border-red-200">
+                <button onclick="unlockUser()" class="bg-red-600 text-white py-2 rounded-lg text-sm w-full font-bold">
+                    <i class="fas fa-unlock"></i> ADMIN UNLOCK
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-20 text-center text-gray-400 text-xs pb-10">
+        Made by ATAUR | Alumni Management System v1.0
+    </footer>
+    </div>
+    <div id="listModal" class="..."> ... </div>
+
+    <div id="detailModal"
+        class="fixed inset-0 bg-black bg-opacity-60 z-[200] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl relative overflow-hidden">
+            <button onclick="closeDetailModal()"
+                class="absolute top-3 right-4 text-gray-500 hover:text-red-500 text-3xl z-10">&times;</button>
+            <div id="detailCardContent">
+            </div>
+        </div>
+    </div>
+
+</body> ```
+<div id="secretKeyModal"
+    class="hidden fixed inset-0 z-[2000] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="bg-white w-[90%] max-w-[360px] p-6 rounded-3xl shadow-2xl transform transition-all">
+        <div class="text-center mb-4">
+            <div class="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
+                <span class="text-2xl">🔐</span>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800">Security Check</h3>
+            <p class="text-sm text-gray-500 mt-1">প্রোফাইল আনলক করতে অ্যাডমিন সিক্রেট কি দিন:</p>
+        </div>
+
+        <input type="password" id="adminSecretKeyInput"
+            class="w-full px-4 py-3 border-2 border-gray-100 rounded-2xl focus:border-blue-500 outline-none transition-all mb-5 text-center tracking-widest"
+            placeholder="••••••••">
+
+        <div class="flex gap-3">
+            <button onclick="closeSecretModal()"
+                class="flex-1 py-3 bg-gray-100 text-gray-600 rounded-2xl font-bold hover:bg-gray-200 transition">বাতিল</button>
+            <button onclick="confirmUnlock()"
+                class="flex-1 py-3 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition">নিশ্চিত
+                করুন</button>
+        </div>
+    </div>
+</div>
+
+<div id="customAlertModal" class="hidden fixed inset-0 z-[3000] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div class="bg-white w-[300px] p-6 rounded-2xl shadow-2xl text-center transform transition-all duration-300 scale-100">
+        <div class="bg-red-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
+            <span class="text-2xl">⚠️</span>
+        </div>
+        <h3 class="text-lg font-bold text-gray-800 mb-1">সতর্কবার্তা</h3>
+        <p id="alertMessage" class="text-gray-600 text-sm mb-5">অনুগ্রহ করে রোল নম্বরটি দিন!</p>
+        
+        <button onclick="closeAlert()" 
+                class="w-full py-2.5 bg-red-500 text-white rounded-xl font-bold hover:bg-red-600 transition shadow-lg shadow-red-100">
+            ঠিক আছে
+        </button>
+    </div>
+</div>
+
+
+<script src="script.js"></script>
+</body>
+
+</html>

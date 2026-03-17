@@ -1,0 +1,162 @@
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap');
+
+body { font-family: 'Hind Siliguri', sans-serif; }
+
+/* লগইন বক্সে এনিমেশন */
+#loginOverlay { transition: opacity 0.5s ease-in-out; }
+
+/* প্রোফাইল ফটো এনিমেশন */
+#alumniPhoto {
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#alumniPhoto:hover { transform: scale(1.1) rotate(5deg); }
+
+/* বাটন শ্যাডো এবং ইফেক্ট */
+button { transition: all 0.2s; }
+button:active { transform: scale(0.95); }
+
+#otpInput {
+    background-color: #fffef2;
+    border-style: dashed;
+}
+
+/* লকড মেসেজ স্টাইল */
+#lockOverlay span {
+    letter-spacing: 5px;
+    font-size: 1rem;
+}
+.grid div {
+    transition: transform 0.3s ease;
+    cursor: default;
+}
+
+.grid div:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.2);
+}
+/* --- Statistics Dashboard Styling --- */
+.stats-card {
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.stats-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.stats-card::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* --- Data Entry Form Styling --- */
+#dataEntrySection {
+    animation: slideInUp 0.7s ease-out;
+}
+
+@keyframes slideInUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#alumniForm input, 
+#alumniForm textarea {
+    background-color: #f9fafb;
+    transition: all 0.3s ease;
+    border: 2px solid #e5e7eb;
+}
+
+#alumniForm input:focus, 
+#alumniForm textarea:focus {
+    background-color: #ffffff;
+    border-color: #10b981; /* Green focus for entry */
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    transform: scale(1.01);
+}
+
+#alumniForm label {
+    display: block;
+    margin-bottom: 4px;
+    color: #4b5563;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+/* --- Form Button Glow --- */
+#alumniForm button[type="submit"] {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+}
+
+#alumniForm button[type="submit"]:hover {
+    filter: brightness(1.05);
+    box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.4);
+}
+
+/* --- Responsive Table-like spacing --- */
+.grid-cols-1.md\:grid-cols-2 {
+    gap: 1.5rem;
+}
+
+/* Custom Scrollbar for Textarea */
+textarea::-webkit-scrollbar {
+    width: 6px;
+}
+textarea::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 10px;
+}
+#uploadActionBtn button {
+    box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+#uploadActionBtn button:hover {
+    transform: scale(1.05);
+}
+.hidden { display: none; }
+/* ক্রস (Close) বাটনের ডিজাইন */
+.close-card-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    background-color: rgba(0, 0, 0, 0.4); /* হালকা কালো স্বচ্ছ */
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.3s;
+    z-index: 100;
+}
+
+.close-card-btn:hover {
+    background-color: #ef4444; /* হোভার করলে লাল হবে */
+    transform: scale(1.1);
+}
+.hidden { display: none !important; }
+
+#secretKeyModal {
+    transition: opacity 0.3s ease-in-out;
+}
+
+#secretKeyModal:not(.hidden) {
+    display: flex !important;
+}
